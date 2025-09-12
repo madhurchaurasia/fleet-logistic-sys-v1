@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, Query
 from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 import json, os
@@ -26,21 +26,53 @@ def favicon():
 
 # Removed CDN proxy endpoints since SDK is self-hosted under /static/vendor/tomtom
 
+def _list_data_files():
+    data_dir = os.path.join(ROOT, "data")
+    files = []
+    try:
+        for fn in os.listdir(data_dir):
+            if fn.lower().endswith('.json') and os.path.isfile(os.path.join(data_dir, fn)):
+                files.append(fn)
+    except Exception:
+        pass
+    files.sort()
+    return files
+
+def _resolve_data_path(name: str | None) -> str:
+    # default
+    if not name:
+        return DATA_PATH
+    # prevent traversal, allow only basenames present in data dir
+    name = os.path.basename(name)
+    candidate = os.path.join(ROOT, "data", name)
+    if os.path.commonpath([os.path.join(ROOT, "data"), os.path.abspath(candidate)]) != os.path.join(ROOT, "data"):
+        return DATA_PATH
+    if os.path.isfile(candidate) and name.lower().endswith('.json'):
+        return candidate
+    return DATA_PATH
+
+@app.get("/api/data-files")
+def api_data_files():
+    return JSONResponse({"files": _list_data_files()})
+
 @app.get("/api/summary")
-def api_summary():
-    with open(DATA_PATH, "r", encoding="utf-8") as f:
+def api_summary(file: str | None = Query(default=None)):
+    path = _resolve_data_path(file)
+    with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
     return JSONResponse(summarize(data))
 
 @app.get("/api/routes")
-def api_routes():
-    with open(DATA_PATH, "r", encoding="utf-8") as f:
+def api_routes(file: str | None = Query(default=None)):
+    path = _resolve_data_path(file)
+    with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
     geo = nb_to_geojson(data)
     return JSONResponse(geo)
 
 @app.get("/api/raw")
-def api_raw():
-    with open(DATA_PATH, "r", encoding="utf-8") as f:
+def api_raw(file: str | None = Query(default=None)):
+    path = _resolve_data_path(file)
+    with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
     return JSONResponse(data)
