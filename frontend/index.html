@@ -101,7 +101,7 @@
   try{
     const filesResp = await fetch('/api/data-files');
     const filesJson = await filesResp.json();
-    const files = Array.isArray(filesJson.files) ? filesJson.files : [];
+    const files = Array.isArray(filesJson.files) ? filesJson.files.map(f => f.name) : [];
     dataSelect.innerHTML = '';
     files.forEach(fn => {
       const opt = document.createElement('option'); opt.value = fn; opt.textContent = fn; dataSelect.appendChild(opt);
