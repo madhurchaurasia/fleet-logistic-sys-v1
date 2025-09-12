@@ -47,6 +47,7 @@
     .legend{position:absolute;top:72px;right:12px;background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.12);min-width:160px}
     .legend-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}
     .swatch{width:12px;height:12px;border-radius:2px;border:1px solid #ccc}
+    .vehicle-marker{width:18px;height:18px;border-radius:50%;background:#1e90ff;border:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,0.35)}
   </style>
 </head>
 <body>
@@ -57,10 +58,26 @@
     <input id="apiKey" placeholder="TT_API_KEY" value="" style="width:260px;padding:6px 8px"/>
     <button id="loadBtn">Load</button>
     <span id="meta" class="badge">—</span>
+    <label class="badge" style="display:flex;align-items:center;gap:6px">
+      Dataset
+      <select id="dataSelect"></select>
+    </label>
     <select id="routeSelect" class="badge" style="margin-left:8px"></select>
     <label class="badge" style="display:flex;align-items:center;gap:4px;cursor:pointer">
       <input type="checkbox" id="debugShowAll" /> All points
     </label>
+    <span class="badge" style="display:flex;align-items:center;gap:6px">
+      <button id="vehiclePlay" title="Animate vehicle">Play</button>
+      <button id="vehicleReset" title="Reset vehicle">Reset</button>
+      <label style="display:flex;align-items:center;gap:4px">Speed
+        <select id="vehicleSpeed">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select>
+      </label>
+    </span>
     <button id="clearKeyBtn" title="Clear stored key">Clear</button>
   </div>
 </header>
@@ -79,7 +96,22 @@
     try { sdkSource = await window.ensureTomTomSDK(); }
     catch(e){ console.error(e); alert('Failed to load TomTom SDK. See console for details.'); }
   }
-  const summary = await fetch('/api/summary').then(r => r.json());
+  // Load available datasets
+  const dataSelect = document.getElementById('dataSelect');
+  try{
+    const filesResp = await fetch('/api/data-files');
+    const filesJson = await filesResp.json();
+    const files = Array.isArray(filesJson.files) ? filesJson.files : [];
+    dataSelect.innerHTML = '';
+    files.forEach(fn => {
+      const opt = document.createElement('option'); opt.value = fn; opt.textContent = fn; dataSelect.appendChild(opt);
+    });
+    const savedFile = localStorage.getItem('TT_DATA_FILE');
+    if(savedFile && files.includes(savedFile)) dataSelect.value = savedFile;
+  } catch(e){ console.warn('Failed to load data files list', e); }
+
+  const currentFile = encodeURIComponent(dataSelect.value || '');
+  const summary = await fetch(`/api/summary${currentFile?`?file=${currentFile}`:''}`).then(r => r.json());
   document.getElementById('meta').textContent = `routes: ${summary.routes_count} | deliveries: ${summary?.summary?.delivery?.[0] ?? '-'} pcs`;
   const routeSelect = document.getElementById('routeSelect');
   const debugShowAll = document.getElementById('debugShowAll');
@@ -121,7 +153,8 @@
     map.addControl(new tt.NavigationControl());
 
     // Load routes as GeoJSON
-    const geo = await fetch('/api/routes').then(r => r.json());
+    const fileParam = encodeURIComponent((document.getElementById('dataSelect')?.value)||'');
+    const geo = await fetch(`/api/routes${fileParam?`?file=${fileParam}`:''}`).then(r => r.json());
     // Build fallback LineStrings from step Points ordered by location_index
     function buildFallbackLines(fc){
       const byRoute = new Map();
@@ -315,11 +348,114 @@
         if(rb){ map.fitBounds(rb, { padding: 60 }); }
         try{ localStorage.setItem('TT_SELECTED_ROUTE', String(idx)); }catch{}
       }
+      // Vehicle animation controls
+      const playBtn = document.getElementById('vehiclePlay');
+      const resetBtn = document.getElementById('vehicleReset');
+      const speedSel = document.getElementById('vehicleSpeed');
+
+      let vehicleMarker = null;
+      let vehicleEl = null;
+      let rafId = null;
+      const toRad = (d)=> d * Math.PI / 180;
+      function distMeters(a,b){
+        const R=6371000;
+        const [lon1,lat1]=a, [lon2,lat2]=b;
+        const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
+        const φ1=toRad(lat1), φ2=toRad(lat2);
+        const h = Math.sin(dLat/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(dLon/2)**2;
+        return 2*R*Math.asin(Math.sqrt(h));
+      }
+      function lerp(a,b,t){ return [ a[0] + (b[0]-a[0]) * t, a[1] + (b[1]-a[1]) * t ]; }
+      function ensureVehicleMarker(){
+        if(!vehicleMarker){
+          vehicleEl = document.createElement('div');
+          vehicleEl.className = 'vehicle-marker';
+          vehicleMarker = new tt.Marker({ element: vehicleEl, anchor: 'center' }).setLngLat([0,0]).addTo(map);
+        }
+      }
+      function getRouteCoords(idx){
+        const ls = (geo.features||[]).find(f => f.geometry && f.geometry.type==='LineString' && f.properties?.route_index===idx);
+        if(ls && Array.isArray(ls.geometry.coordinates) && ls.geometry.coordinates.length>=2){
+          return ls.geometry.coordinates.slice();
+        }
+        if(fallbackLines){
+          const fl = (fallbackLines.features||[]).find(f => f.properties?.route_index===idx);
+          if(fl && Array.isArray(fl.geometry?.coordinates) && fl.geometry.coordinates.length>=2){
+            return fl.geometry.coordinates.slice();
+          }
+        }
+        const pts = (geo.features||[]).filter(f => f.geometry?.type==='Point' && f.properties?.route_index===idx);
+        pts.sort((a,b)=> (a.properties?.location_index ?? 0) - (b.properties?.location_index ?? 0));
+        return pts.map(p=>p.geometry.coordinates).filter(Array.isArray);
+      }
+      const anim = { running:false, routeIndex:0, segIdx:0, segT:0, lastTs:0 };
+      function resetVehicle(){
+        anim.running=false; anim.segIdx=0; anim.segT=0; anim.lastTs=0;
+        if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+        if(vehicleMarker){ vehicleMarker.remove(); vehicleMarker=null; vehicleEl=null; }
+        if(playBtn) playBtn.textContent = 'Play';
+      }
+      function startVehicle(){
+        const idx = Number(routeSelect.value||0);
+        const coords = getRouteCoords(idx);
+        if(!coords || coords.length < 2){ alert('No route geometry to animate for this route.'); return; }
+        ensureVehicleMarker();
+        anim.routeIndex = idx; anim.segIdx = 0; anim.segT = 0; anim.lastTs = 0; anim.running = true;
+        vehicleMarker.setLngLat(coords[0]);
+        const base = 15; // meters/second at 1x (~54 km/h)
+        function step(ts){
+          if(!anim.running) return;
+          if(!anim.lastTs) anim.lastTs = ts;
+          const dt = Math.max(0, (ts - anim.lastTs)/1000);
+          anim.lastTs = ts;
+          const speed = base * parseFloat(speedSel?.value || '1');
+          let remaining = speed * dt;
+          while(remaining > 0 && anim.segIdx < coords.length-1){
+            const a = coords[anim.segIdx], b = coords[anim.segIdx+1];
+            const segLen = Math.max(1e-6, distMeters(a,b));
+            const segRemain = (1 - anim.segT) * segLen;
+            if(remaining < segRemain){
+              const moveT = remaining / segLen;
+              anim.segT += moveT;
+              const pos = lerp(a,b,anim.segT);
+              vehicleMarker.setLngLat(pos);
+              remaining = 0;
+            } else {
+              remaining -= segRemain;
+              anim.segIdx += 1;
+              anim.segT = 0;
+              vehicleMarker.setLngLat(b);
+            }
+          }
+          if(anim.segIdx >= coords.length-1){
+            anim.running = false; if(playBtn) playBtn.textContent = 'Play'; return;
+          }
+          rafId = requestAnimationFrame(step);
+        }
+        if(rafId){ cancelAnimationFrame(rafId); }
+        rafId = requestAnimationFrame(step);
+        if(playBtn) playBtn.textContent = 'Pause';
+      }
+      function togglePlay(){
+        if(!vehicleMarker){
+          startVehicle();
+          return;
+        }
+        if(anim.running){
+          anim.running = false; if(rafId){ cancelAnimationFrame(rafId); rafId=null; }
+          if(playBtn) playBtn.textContent = 'Play';
+        } else {
+          startVehicle();
+        }
+      }
+      if(playBtn) playBtn.onclick = togglePlay;
+      if(resetBtn) resetBtn.onclick = resetVehicle;
+
       renderRoute(Number(routeSelect.value||0));
       document.getElementById('info').hidden = false;
 
       // Update on select change
-      routeSelect.onchange = () => renderRoute(Number(routeSelect.value||0));
+      routeSelect.onchange = () => { resetVehicle(); renderRoute(Number(routeSelect.value||0)); };
       if (debugShowAll) debugShowAll.onchange = () => renderRoute(Number(routeSelect.value||0));
 
       // Surface tile/auth errors
@@ -404,6 +540,40 @@
     const saved = localStorage.getItem('TT_API_KEY');
     if(saved){ const el = document.getElementById('apiKey'); el.type = 'password'; el.value = saved; }
   }catch{}
+  // Dataset change: save and refresh summary/routes list
+  const ds = document.getElementById('dataSelect');
+  if(ds){
+    ds.onchange = async () => {
+      try{ localStorage.setItem('TT_DATA_FILE', ds.value); }catch{}
+      // Refresh summary and route options
+      try{
+        const f = encodeURIComponent(ds.value||'');
+        const sum = await fetch(`/api/summary${f?`?file=${f}`:''}`).then(r=>r.json());
+        const metaEl = document.getElementById('meta');
+        if(metaEl){ metaEl.textContent = `routes: ${sum.routes_count} | deliveries: ${sum?.summary?.delivery?.[0] ?? '-' } pcs`; }
+        const routeSelect = document.getElementById('routeSelect');
+        routeSelect.innerHTML = '';
+        (sum.vehicles||[]).forEach((v,i)=>{
+          const opt = document.createElement('option'); opt.value=String(i); opt.textContent = `${i+1}: ${v}`; routeSelect.appendChild(opt);
+        });
+        try{ localStorage.removeItem('TT_SELECTED_ROUTE'); }catch{}
+        // Update legend
+        const legend = document.getElementById('legend');
+        const routeColors = ['#e41a1c','#377eb8','#4daf4a','#984ea3','#ff7f00','#a65628'];
+        if(legend){
+          legend.innerHTML='';
+          (sum.vehicles||[]).forEach((v, i) => {
+            const row = document.createElement('div'); row.className='legend-row';
+            const sw = document.createElement('span'); sw.className='swatch'; sw.style.background = routeColors[i % routeColors.length];
+            const txt = document.createElement('span'); txt.textContent = v;
+            row.appendChild(sw); row.appendChild(txt);
+            legend.appendChild(row);
+          });
+          legend.hidden = false;
+        }
+      }catch(e){ console.warn('Failed to refresh summary for dataset', e); }
+    };
+  }
   // Clear key button
   document.getElementById('clearKeyBtn').onclick = () => {
     try{ localStorage.removeItem('TT_API_KEY'); }catch{}
