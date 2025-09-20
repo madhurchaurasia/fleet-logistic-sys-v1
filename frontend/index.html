@@ -81,6 +81,9 @@
     <label class="badge" style="display:flex;align-items:center;gap:4px;cursor:pointer">
       <input type="checkbox" id="debugShowAll" /> All points
     </label>
+    <label class="badge" style="display:flex;align-items:center;gap:4px;cursor:pointer">
+      <input type="checkbox" id="toggleDepots" checked /> Depots
+    </label>
     <button id="clearKeyBtn" title="Clear stored key">Clear</button>
   </div>
 </header>
@@ -105,6 +108,7 @@
   const pauseBtn = document.getElementById('pauseBtn');
   const navSpeed = document.getElementById('navSpeed');
   const snapStops = document.getElementById('snapStops');
+  const toggleDepots = document.getElementById('toggleDepots');
   const assignmentBadge = document.getElementById('assignmentBadge');
   const optBtn = document.getElementById('optBtn');
   const debugShowAll = document.getElementById('debugShowAll');
@@ -701,6 +705,14 @@
       }
     };
   }
+  if(toggleDepots){
+    toggleDepots.onchange = () => {
+      const vis = toggleDepots.checked ? 'visible' : 'none';
+      try{ map.setLayoutProperty('depot-icons','visibility', vis); }catch{}
+      try{ map.setLayoutProperty('depot-labels','visibility', vis); }catch{}
+      try{ map.setLayoutProperty('depot-points','visibility', vis); }catch{}
+    };
+  }
   // Always refresh stops list when vehicle selection changes
   if(routeSelect){
     routeSelect.addEventListener('change', () => {
@@ -712,7 +724,63 @@
     try{
       const r = await fetch(`/api/request-points${query()}`);
       if(!r.ok) return; // no request file, skip silently
-      const fc = await r.json();
+      let fc = await r.json();
+      // If backend extractor returned no features, derive client-side from raw
+      if(!(fc && Array.isArray(fc.features) && fc.features.length)){
+        try{
+          const rawRes = await fetch(`/api/request-raw${query()}`);
+          if(rawRes.ok){
+            const req = await rawRes.json();
+            const toLonLat = (v) => {
+              if(!v) return null;
+              if(Array.isArray(v) && v.length===2) return [Number(v[1]), Number(v[0])];
+              if(typeof v==='string' && v.includes(',')){
+                const [lat,lon] = v.split(','); return [Number(lon), Number(lat)];
+              }
+              return null;
+            };
+            const locs = (req?.locations?.location)||[];
+            const coords = locs.map(toLonLat);
+            const coordByIndex = (i)=> (Number.isInteger(i) && i>=0 && i<coords.length ? coords[i] : null);
+            const features = [];
+            // Depots
+            for(const d of (req?.depots||[])){
+              let c = coordByIndex(d?.location_index); if(!c) c = toLonLat(d?.location);
+              if(c) features.push({ type:'Feature', geometry:{ type:'Point', coordinates:c }, properties:{ point_type:'depot', id:d?.id } });
+            }
+            // Vehicles start/end
+            for(const [i,v] of ((req?.vehicles)||[]).entries()){
+              let s = toLonLat(v?.start), e = toLonLat(v?.end);
+              if(!s && Array.isArray(v?.start_depot_ids) && v.start_depot_ids.length){
+                const did = v.start_depot_ids[0]; const dep = (req?.depots||[]).find(x=>x.id===did);
+                s = dep ? (coordByIndex(dep.location_index) || toLonLat(dep.location)) : null;
+              }
+              if(!e && Array.isArray(v?.end_depot_ids) && v.end_depot_ids.length){
+                const did = v.end_depot_ids[0]; const dep = (req?.depots||[]).find(x=>x.id===did);
+                e = dep ? (coordByIndex(dep.location_index) || toLonLat(dep.location)) : null;
+              }
+              const vid = v?.id ?? i;
+              if(s) features.push({ type:'Feature', geometry:{ type:'Point', coordinates:s }, properties:{ point_type:'start', vehicle: vid } });
+              if(e) features.push({ type:'Feature', geometry:{ type:'Point', coordinates:e }, properties:{ point_type:'end', vehicle: vid } });
+            }
+            // Jobs
+            for(const j of (req?.jobs||[])){
+              let c = toLonLat(j?.location); if(!c) c = coordByIndex(j?.location_index);
+              if(c) features.push({ type:'Feature', geometry:{ type:'Point', coordinates:c }, properties:{ point_type:'job', id:j?.id } });
+            }
+            // Shipments
+            for(const s of (req?.shipments||[])){
+              const addNode = (node, kind)=>{
+                let c = toLonLat(node?.location); if(!c) c = coordByIndex(node?.location_index);
+                if(c) features.push({ type:'Feature', geometry:{ type:'Point', coordinates:c }, properties:{ point_type:`shipment_${kind}`, id:s?.id } });
+              };
+              if(s?.pickup) addNode(s.pickup,'pickup');
+              if(s?.delivery) addNode(s.delivery,'delivery');
+            }
+            fc = { type:'FeatureCollection', features };
+          }
+        }catch(e){ /* ignore fallback failure */ }
+      }
       // Ensure style is loaded before adding layers
       if(!(typeof map.isStyleLoaded==='function'? map.isStyleLoaded(): map.loaded())){
         await new Promise(res => map.once('load', res));
@@ -721,34 +789,54 @@
       if(map.getSource('request')) map.getSource('request').setData(fc);
       else map.addSource('request', { type:'geojson', data: fc });
       // Always add clear circle layer for visibility
-      if(!map.getLayer('req-points')){
-        map.addLayer({
-          id:'req-points', type:'circle', source:'request',
-          paint:{
-            'circle-radius': ['match',['get','point_type'], 'start', 7, 'end', 7, 6],
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#000',
-            'circle-color': ['match',['get','point_type'], 'start', '#2ecc71', 'end', '#e74c3c', /*job*/ '#1e90ff']
-          }
-        });
-      }
+      // Circle fallbacks
+      if(!map.getLayer('job-points')) map.addLayer({ id:'job-points', type:'circle', source:'request',
+        filter: ['all', ['==',['geometry-type'],'Point'], ['match',['get','point_type'], ['job','shipment_pickup','shipment_delivery'], true, false]],
+        paint:{ 'circle-radius': 6, 'circle-stroke-width':2, 'circle-stroke-color':'#000', 'circle-color':'#1e90ff' } });
+      if(!map.getLayer('vehicle-points')) map.addLayer({ id:'vehicle-points', type:'circle', source:'request',
+        filter: ['all', ['==',['geometry-type'],'Point'], ['match',['get','point_type'], ['start','end'], true, false]],
+        paint:{ 'circle-radius': 7, 'circle-stroke-width':2, 'circle-stroke-color':'#000', 'circle-color':'#2ecc71' } });
+      if(!map.getLayer('depot-points')) map.addLayer({ id:'depot-points', type:'circle', source:'request',
+        filter: ['all', ['==',['geometry-type'],'Point'], ['==',['get','point_type'],'depot']],
+        paint:{ 'circle-radius': 8, 'circle-stroke-width':2, 'circle-stroke-color':'#000', 'circle-color':'#9b59b6' } });
       // Try a 3D-like icon layer above circles
       try{
         await ensurePinIcons();
-        if(!map.getLayer('req-icons')){
+        // Symbol layers per category
+        if(!map.getLayer('job-icons')) map.addLayer({ id:'job-icons', type:'symbol', source:'request',
+          filter:['all',['==',['geometry-type'],'Point'], ['match',['get','point_type'], ['job','shipment_pickup','shipment_delivery'], true, false]],
+          layout:{ 'icon-image':'pin-job', 'icon-allow-overlap': true, 'icon-size':['interpolate',['linear'],['zoom'],6,0.6,12,1.1] } });
+        if(!map.getLayer('vehicle-icons')) map.addLayer({ id:'vehicle-icons', type:'symbol', source:'request',
+          filter:['all',['==',['geometry-type'],'Point'], ['match',['get','point_type'], ['start','end'], true, false]],
+          layout:{ 'icon-image':'pin-vehicle', 'icon-allow-overlap': true, 'icon-size':['interpolate',['linear'],['zoom'],6,0.6,12,1.1] } });
+        if(!map.getLayer('depot-icons')){
           map.addLayer({
-            id:'req-icons', type:'symbol', source:'request',
+            id:'depot-icons', type:'symbol', source:'request',
+            filter: ['all', ['==',['geometry-type'],'Point'], ['==',['get','point_type'],'depot']],
             layout:{
-              'icon-image': ['match',['get','point_type'],'start','pin-start','end','pin-end','job','pin-job','pin-job'],
+              'icon-image': 'pin-depot',
               'icon-allow-overlap': true,
               'icon-size': ['interpolate',['linear'],['zoom'], 6, 0.6, 12, 1.1]
             }
           });
         }
-        try{ map.moveLayer('req-icons'); }catch{}
+        if(!map.getLayer('depot-labels')){
+          map.addLayer({
+            id:'depot-labels', type:'symbol', source:'request',
+            filter: ['all', ['==',['geometry-type'],'Point'], ['==',['get','point_type'],'depot']],
+            layout:{
+              'text-field': ['to-string',['get','id']],
+              'text-size': 12,
+              'text-offset': [0, 1.6],
+              'text-anchor': 'top'
+            },
+            paint:{ 'text-halo-width': 1.2, 'text-halo-color':'#ffffff'}
+          });
+        }
+        try{ map.moveLayer('depot-labels'); map.moveLayer('depot-icons'); map.moveLayer('vehicle-icons'); map.moveLayer('job-icons'); }catch{}
       }catch(e){ /* fallback remains circle */ }
       // Keep request points above routes
-      try{ map.moveLayer('req-points'); }catch{}
+      try{ map.moveLayer('job-points'); map.moveLayer('vehicle-points'); map.moveLayer('depot-points'); }catch{}
       // Fit to all request points
       const bbox = (function(){
         if(!fc?.features?.length) return null; let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity; for(const f of fc.features){ const [x,y]=f.geometry.coordinates; minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y);} return [[minX,minY],[maxX,maxY]];})();
@@ -795,12 +883,30 @@
       let h=hex.replace(/[^0-9a-f]/gi,''); if(h.length<6){ h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; }
       let rgb='#'; for(let i=0;i<3;i++){ let c=parseInt(h.substr(i*2,2),16); c=Math.max(0,Math.min(255, c + Math.round(255*lum/100))); rgb+=('00'+c.toString(16)).slice(-2); } return rgb;
     }
-    const startImg = makePin('#2ecc71');
     const jobImg = makePin('#1e90ff');
-    const endImg = makePin('#e74c3c');
-    if(!map.hasImage('pin-start')) map.addImage('pin-start', startImg, { pixelRatio: 1 });
+    const depotImg = makePin('#9b59b6');
+    // Vehicle icon: stylized truck
+    function makeTruck(color){
+      const px = Math.max(48, Math.floor((window.devicePixelRatio||1)*36));
+      const c=document.createElement('canvas'); c.width=c.height=px; const ctx=c.getContext('2d');
+      const cx=px*0.5, cy=px*0.5;
+      // wheels
+      const rw=px*0.08; ctx.fillStyle='#222';
+      ctx.beginPath(); ctx.arc(cx-px*0.18, cy+px*0.12, px*0.08, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx+px*0.12, cy+px*0.12, px*0.08, 0, Math.PI*2); ctx.fill();
+      // body
+      ctx.fillStyle=color; ctx.strokeStyle='#124d7a'; ctx.lineWidth=Math.max(2, px*0.04);
+      ctx.beginPath(); ctx.roundRect(cx-px*0.28, cy-px*0.14, px*0.40, px*0.22, px*0.04); ctx.fill(); ctx.stroke();
+      // cabin
+      ctx.beginPath(); ctx.roundRect(cx+px*0.12, cy-px*0.14, px*0.18, px*0.22, px*0.04); ctx.fill(); ctx.stroke();
+      // window
+      ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.roundRect(cx+px*0.14, cy-px*0.10, px*0.10, px*0.08, px*0.02); ctx.fill();
+      return c;
+    }
+    const vehicleImg = makeTruck('#2ecc71');
     if(!map.hasImage('pin-job')) map.addImage('pin-job', jobImg, { pixelRatio: 1 });
-    if(!map.hasImage('pin-end')) map.addImage('pin-end', endImg, { pixelRatio: 1 });
+    if(!map.hasImage('pin-depot')) map.addImage('pin-depot', depotImg, { pixelRatio: 1 });
+    if(!map.hasImage('pin-vehicle')) map.addImage('pin-vehicle', vehicleImg, { pixelRatio: 1 });
     _pinIconsReady = true;
   }
 

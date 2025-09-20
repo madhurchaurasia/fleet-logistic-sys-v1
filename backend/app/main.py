@@ -329,6 +329,12 @@ def api_request_points(set: int = Query(...)):
             c = to_lonlat(d.get("location"))
         if did and c:
             depot_coord[did] = c
+            # Also emit explicit depot point for visualization
+            features.append({
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": c},
+                "properties": {"point_type": "depot", "id": did}
+            })
 
     # Vehicles start/end
     vehicles = req.get("vehicles") or []
@@ -371,6 +377,21 @@ def api_request_points(set: int = Query(...)):
                 "geometry": {"type": "Point", "coordinates": jc},
                 "properties": {"point_type": "job", "id": jid}
             })
+
+    # Shipments (pickup/delivery)
+    for s in req.get("shipments") or []:
+        sid = s.get("id")
+        for kind in ("pickup", "delivery"):
+            node = s.get(kind) or {}
+            sc = to_lonlat(node.get("location") or node.get("loc"))
+            if sc is None and isinstance(node.get("location_index"), int):
+                sc = coord_by_index(node["location_index"]) or None
+            if sc:
+                features.append({
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": sc},
+                    "properties": {"point_type": f"shipment_{kind}", "id": sid}
+                })
 
     return JSONResponse({"type": "FeatureCollection", "features": features})
 

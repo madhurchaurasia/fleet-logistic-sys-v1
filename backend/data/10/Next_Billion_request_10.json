@@ -1,0 +1,790 @@
+{
+  "description": "NB \u2014 Skills/tag constraints to forbid far depots from serving metro jobs; expect only metro vehicles used",
+  "locations": {
+    "location": [
+      "-26.2041,28.0473",
+      "-33.9249,18.4241",
+      "-25.7479,28.2293",
+      "-29.8587,31.0218",
+      "-26.2678,27.8585",
+      "-26.1076,28.0567",
+      "-26.2023,28.0436",
+      "-26.1710,28.0473",
+      "-26.0941,28.0010",
+      "-29.6006,30.3794",
+      "-29.1211,26.2140",
+      "-33.9344,18.8610",
+      "-28.4541,21.2410",
+      "-29.6641,17.8860",
+      "-28.7282,24.7499",
+      "-23.8962,29.4486",
+      "-25.4745,30.9853",
+      "-33.9608,25.6022",
+      "-33.0192,27.9116",
+      "-33.9640,22.4595"
+    ],
+    "approaches": [
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted"
+    ]
+  },
+  "depots": [
+    {
+      "id": "depot-jhb",
+      "location_index": 0,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-ct",
+      "location_index": 1,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-pta",
+      "location_index": 2,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-dbn",
+      "location_index": 3,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-upn",
+      "location_index": 12,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-spb",
+      "location_index": 13,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-kby",
+      "location_index": 14,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-plk",
+      "location_index": 15,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-nlp",
+      "location_index": 16,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-gqe",
+      "location_index": 17,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-el",
+      "location_index": 18,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-grg",
+      "location_index": 19,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "Van-JHB-01",
+      "start_depot_ids": [
+        "depot-jhb"
+      ],
+      "end_depot_ids": [
+        "depot-jhb"
+      ],
+      "capacity": [
+        12,
+        6000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-JHB-02",
+      "start_depot_ids": [
+        "depot-jhb"
+      ],
+      "end_depot_ids": [
+        "depot-jhb"
+      ],
+      "capacity": [
+        12,
+        6000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-JHB-03",
+      "start_depot_ids": [
+        "depot-jhb"
+      ],
+      "end_depot_ids": [
+        "depot-jhb"
+      ],
+      "capacity": [
+        12,
+        6000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-CT-01",
+      "start_depot_ids": [
+        "depot-ct"
+      ],
+      "end_depot_ids": [
+        "depot-ct"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-CT-02",
+      "start_depot_ids": [
+        "depot-ct"
+      ],
+      "end_depot_ids": [
+        "depot-ct"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-PTA-01",
+      "start_depot_ids": [
+        "depot-pta"
+      ],
+      "end_depot_ids": [
+        "depot-pta"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-PTA-02",
+      "start_depot_ids": [
+        "depot-pta"
+      ],
+      "end_depot_ids": [
+        "depot-pta"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-DBN-01",
+      "start_depot_ids": [
+        "depot-dbn"
+      ],
+      "end_depot_ids": [
+        "depot-dbn"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-DBN-02",
+      "start_depot_ids": [
+        "depot-dbn"
+      ],
+      "end_depot_ids": [
+        "depot-dbn"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "Van-UPN-01",
+      "start_depot_ids": [
+        "depot-upn"
+      ],
+      "end_depot_ids": [
+        "depot-upn"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-UPN-02",
+      "start_depot_ids": [
+        "depot-upn"
+      ],
+      "end_depot_ids": [
+        "depot-upn"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-SPB-01",
+      "start_depot_ids": [
+        "depot-spb"
+      ],
+      "end_depot_ids": [
+        "depot-spb"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-SPB-02",
+      "start_depot_ids": [
+        "depot-spb"
+      ],
+      "end_depot_ids": [
+        "depot-spb"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-KBY-01",
+      "start_depot_ids": [
+        "depot-kby"
+      ],
+      "end_depot_ids": [
+        "depot-kby"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-KBY-02",
+      "start_depot_ids": [
+        "depot-kby"
+      ],
+      "end_depot_ids": [
+        "depot-kby"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-PLK-01",
+      "start_depot_ids": [
+        "depot-plk"
+      ],
+      "end_depot_ids": [
+        "depot-plk"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-PLK-02",
+      "start_depot_ids": [
+        "depot-plk"
+      ],
+      "end_depot_ids": [
+        "depot-plk"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-NLP-01",
+      "start_depot_ids": [
+        "depot-nlp"
+      ],
+      "end_depot_ids": [
+        "depot-nlp"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-NLP-02",
+      "start_depot_ids": [
+        "depot-nlp"
+      ],
+      "end_depot_ids": [
+        "depot-nlp"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-GQE-01",
+      "start_depot_ids": [
+        "depot-gqe"
+      ],
+      "end_depot_ids": [
+        "depot-gqe"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-EL-01",
+      "start_depot_ids": [
+        "depot-el"
+      ],
+      "end_depot_ids": [
+        "depot-el"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    },
+    {
+      "id": "Van-GRG-01",
+      "start_depot_ids": [
+        "depot-grg"
+      ],
+      "end_depot_ids": [
+        "depot-grg"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ],
+      "skills": [
+        "remote"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "J1",
+      "location_index": 4,
+      "delivery": [
+        2,
+        700
+      ],
+      "service": 480,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 60,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J2",
+      "location_index": 5,
+      "delivery": [
+        2,
+        800
+      ],
+      "service": 480,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 80,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J3",
+      "location_index": 6,
+      "delivery": [
+        1,
+        400
+      ],
+      "service": 420,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 50,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J4",
+      "location_index": 7,
+      "delivery": [
+        2,
+        900
+      ],
+      "service": 480,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 70,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J5",
+      "location_index": 8,
+      "delivery": [
+        1,
+        300
+      ],
+      "service": 420,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 40,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J6",
+      "location_index": 9,
+      "delivery": [
+        2,
+        900
+      ],
+      "service": 540,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 65,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J7",
+      "location_index": 10,
+      "delivery": [
+        2,
+        700
+      ],
+      "service": 540,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 55,
+      "required_skills": [
+        "metro"
+      ]
+    },
+    {
+      "id": "J8",
+      "location_index": 11,
+      "delivery": [
+        2,
+        600
+      ],
+      "service": 540,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 75,
+      "required_skills": [
+        "metro"
+      ]
+    }
+  ],
+  "options": {
+    "objective": {
+      "travel_cost": "distance",
+      "custom": {
+        "type": "min",
+        "value": "vehicles"
+      }
+    },
+    "allow_early_arrival": true,
+    "solving_time_limit": 120
+  }
+}

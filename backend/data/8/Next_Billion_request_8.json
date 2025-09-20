@@ -1,0 +1,742 @@
+{
+  "description": "NB \u2014 20+ vehicles across SA; far depots with no nearby jobs to test unused vehicles",
+  "locations": {
+    "location": [
+      "-26.2041,28.0473",
+      "-33.9249,18.4241",
+      "-25.7479,28.2293",
+      "-29.8587,31.0218",
+      "-26.2678,27.8585",
+      "-26.1076,28.0567",
+      "-26.2023,28.0436",
+      "-26.1710,28.0473",
+      "-26.0941,28.0010",
+      "-29.6006,30.3794",
+      "-29.1211,26.2140",
+      "-33.9344,18.8610",
+      "-28.4541,21.2410",
+      "-29.6641,17.8860",
+      "-28.7282,24.7499",
+      "-23.8962,29.4486",
+      "-25.4745,30.9853",
+      "-33.9608,25.6022",
+      "-33.0192,27.9116",
+      "-33.9640,22.4595"
+    ],
+    "approaches": [
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "curb",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted",
+      "unrestricted"
+    ]
+  },
+  "depots": [
+    {
+      "id": "depot-jhb",
+      "description": "Johannesburg DC",
+      "location_index": 0,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-ct",
+      "description": "Cape Town DC",
+      "location_index": 1,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-pta",
+      "description": "Pretoria DC",
+      "location_index": 2,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-dbn",
+      "description": "Durban DC",
+      "location_index": 3,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-upn",
+      "description": "Upington DC",
+      "location_index": 12,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-spb",
+      "description": "Springbok DC",
+      "location_index": 13,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-kby",
+      "description": "Kimberley DC",
+      "location_index": 14,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-plk",
+      "description": "Polokwane DC",
+      "location_index": 15,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-nlp",
+      "description": "Nelspruit DC",
+      "location_index": 16,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-gqe",
+      "description": "Gqeberha DC",
+      "location_index": 17,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-el",
+      "description": "East London DC",
+      "location_index": 18,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    },
+    {
+      "id": "depot-grg",
+      "description": "George DC",
+      "location_index": 19,
+      "time_windows": [
+        [
+          1753747200,
+          1753833600
+        ]
+      ],
+      "service": 300
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "Van-JHB-01",
+      "description": "JHB day van 1",
+      "start_depot_ids": [
+        "depot-jhb"
+      ],
+      "end_depot_ids": [
+        "depot-jhb"
+      ],
+      "capacity": [
+        12,
+        6000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-JHB-02",
+      "description": "JHB day van 2",
+      "start_depot_ids": [
+        "depot-jhb"
+      ],
+      "end_depot_ids": [
+        "depot-jhb"
+      ],
+      "capacity": [
+        12,
+        6000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-JHB-03",
+      "description": "JHB day van 3",
+      "start_depot_ids": [
+        "depot-jhb"
+      ],
+      "end_depot_ids": [
+        "depot-jhb"
+      ],
+      "capacity": [
+        12,
+        6000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-CT-01",
+      "description": "CT day van 1",
+      "start_depot_ids": [
+        "depot-ct"
+      ],
+      "end_depot_ids": [
+        "depot-ct"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-CT-02",
+      "description": "CT day van 2",
+      "start_depot_ids": [
+        "depot-ct"
+      ],
+      "end_depot_ids": [
+        "depot-ct"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-PTA-01",
+      "description": "PTA day van 1",
+      "start_depot_ids": [
+        "depot-pta"
+      ],
+      "end_depot_ids": [
+        "depot-pta"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-PTA-02",
+      "description": "PTA day van 2",
+      "start_depot_ids": [
+        "depot-pta"
+      ],
+      "end_depot_ids": [
+        "depot-pta"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-DBN-01",
+      "description": "DBN day van 1",
+      "start_depot_ids": [
+        "depot-dbn"
+      ],
+      "end_depot_ids": [
+        "depot-dbn"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-DBN-02",
+      "description": "DBN day van 2",
+      "start_depot_ids": [
+        "depot-dbn"
+      ],
+      "end_depot_ids": [
+        "depot-dbn"
+      ],
+      "capacity": [
+        10,
+        5000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-UPN-01",
+      "description": "Upington van 1",
+      "start_depot_ids": [
+        "depot-upn"
+      ],
+      "end_depot_ids": [
+        "depot-upn"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-UPN-02",
+      "description": "Upington van 2",
+      "start_depot_ids": [
+        "depot-upn"
+      ],
+      "end_depot_ids": [
+        "depot-upn"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-SPB-01",
+      "description": "Springbok van 1",
+      "start_depot_ids": [
+        "depot-spb"
+      ],
+      "end_depot_ids": [
+        "depot-spb"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-SPB-02",
+      "description": "Springbok van 2",
+      "start_depot_ids": [
+        "depot-spb"
+      ],
+      "end_depot_ids": [
+        "depot-spb"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-KBY-01",
+      "description": "Kimberley van 1",
+      "start_depot_ids": [
+        "depot-kby"
+      ],
+      "end_depot_ids": [
+        "depot-kby"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-KBY-02",
+      "description": "Kimberley van 2",
+      "start_depot_ids": [
+        "depot-kby"
+      ],
+      "end_depot_ids": [
+        "depot-kby"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-PLK-01",
+      "description": "Polokwane van 1",
+      "start_depot_ids": [
+        "depot-plk"
+      ],
+      "end_depot_ids": [
+        "depot-plk"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-PLK-02",
+      "description": "Polokwane van 2",
+      "start_depot_ids": [
+        "depot-plk"
+      ],
+      "end_depot_ids": [
+        "depot-plk"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-NLP-01",
+      "description": "Nelspruit van 1",
+      "start_depot_ids": [
+        "depot-nlp"
+      ],
+      "end_depot_ids": [
+        "depot-nlp"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-NLP-02",
+      "description": "Nelspruit van 2",
+      "start_depot_ids": [
+        "depot-nlp"
+      ],
+      "end_depot_ids": [
+        "depot-nlp"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-GQE-01",
+      "description": "Gqeberha van 1",
+      "start_depot_ids": [
+        "depot-gqe"
+      ],
+      "end_depot_ids": [
+        "depot-gqe"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-EL-01",
+      "description": "East London van 1",
+      "start_depot_ids": [
+        "depot-el"
+      ],
+      "end_depot_ids": [
+        "depot-el"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    },
+    {
+      "id": "Van-GRG-01",
+      "description": "George van 1",
+      "start_depot_ids": [
+        "depot-grg"
+      ],
+      "end_depot_ids": [
+        "depot-grg"
+      ],
+      "capacity": [
+        8,
+        4000
+      ],
+      "time_window": [
+        1753747200,
+        1753833600
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "J1",
+      "description": "Soweto (dry)",
+      "location_index": 4,
+      "delivery": [
+        2,
+        700
+      ],
+      "service": 480,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 60
+    },
+    {
+      "id": "J2",
+      "description": "Sandton (dry)",
+      "location_index": 5,
+      "delivery": [
+        2,
+        800
+      ],
+      "service": 480,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 80
+    },
+    {
+      "id": "J3",
+      "description": "JHB CBD (dry)",
+      "location_index": 6,
+      "delivery": [
+        1,
+        400
+      ],
+      "service": 420,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 50
+    },
+    {
+      "id": "J4",
+      "description": "Midrand (dry)",
+      "location_index": 7,
+      "delivery": [
+        2,
+        900
+      ],
+      "service": 480,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 70
+    },
+    {
+      "id": "J5",
+      "description": "Melville (dry)",
+      "location_index": 8,
+      "delivery": [
+        1,
+        300
+      ],
+      "service": 420,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 40
+    },
+    {
+      "id": "J6",
+      "description": "Pietermaritzburg (dry)",
+      "location_index": 9,
+      "delivery": [
+        2,
+        900
+      ],
+      "service": 540,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 65
+    },
+    {
+      "id": "J7",
+      "description": "Bloemfontein (dry)",
+      "location_index": 10,
+      "delivery": [
+        2,
+        700
+      ],
+      "service": 540,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 55
+    },
+    {
+      "id": "J8",
+      "description": "Stellenbosch (dry)",
+      "location_index": 11,
+      "delivery": [
+        2,
+        600
+      ],
+      "service": 540,
+      "time_windows": [
+        [
+          1753750800,
+          1753765200
+        ]
+      ],
+      "priority": 75
+    }
+  ],
+  "options": {
+    "objective": {
+      "travel_cost": "distance",
+      "custom": {
+        "type": "min",
+        "value": "vehicles"
+      }
+    },
+    "allow_early_arrival": true,
+    "solving_time_limit": 120
+  }
+}
